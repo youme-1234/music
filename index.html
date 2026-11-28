@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پلی لیست آهنگ‌ها</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 16px;
+    }
+    .player {
+      width: 100%;
+      max-width: 440px;
+      background: #1e293b;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    .badge {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+    .title {
+      font-size: 17px;
+      font-weight: 700;
+      direction: ltr;
+      text-align: left;
+      margin-bottom: 16px;
+      word-break: break-word;
+    }
+    audio {
+      width: 100%;
+      margin-bottom: 14px;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #334155;
+      color: #f8fafc;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #475569;
+    }
+    .playlist {
+      max-height: 240px;
+      overflow-y: auto;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 10px;
+    }
+    .item {
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      direction: ltr;
+      text-align: left;
+      cursor: pointer;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .item.active {
+      background: #0284c7;
+      color: #ffffff;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="player">
+    <div class="badge" id="counter">آهنگ ۱ از ۱۱</div>
+    <div class="title" id="trackTitle">Shervin Hajiaghapour - Bime Omr</div>
+
+    <audio id="audio" controls preload="metadata"></audio>
+
+    <div class="controls">
+      <button type="button" id="prevBtn">قبلی</button>
+      <button type="button" id="nextBtn">بعدی</button>
+    </div>
+
+    <div class="playlist" id="playlist"></div>
+  </div>
+
+  <script>
+    const tracks = [
+      { title: "Shervin Hajiaghapour - Bime Omr", file: "Shervin Hajiaghapour - Bime Omr (320).mp3" },
+      { title: "Track 2 (4_5893142897632485149)", file: "4_5893142897632485149.mp3" },
+      { title: "Shervin - Be Donya Nemidamesh", file: "Shervin - Be Donya Nemidamesh (320).mp3" },
+      { title: "Shervin Hajiaghapour - Engheza", file: "Shervin Hajiaghapour - Engheza (320).mp3" },
+      { title: "Arman Garshasbi - Benshin Tamashaya...", file: "Arman Garshasbi - Benshin Tamashaya....mp3" },
+      { title: "Be To Sogand", file: "Be To Sogand.mp3" },
+      { title: "Maslak - Dopamine", file: "Maslak - Dopamine (128).mp3" },
+      { title: "Maslak - Mano Dari", file: "Maslak - Mano Dari (128).mp3" },
+      { title: "Arman Garshasbi - Zemestan", file: "Arman Garshasbi - Zemestan.mp3" },
+      { title: "MaslakDarab - VaghtiAzHame Khastam", file: "MaslakDarab- VaghtiAzHame Khastam.mp3" },
+      { title: "one_heart - snowfall", file: "one_heart_snowfall 128.mp3" }
+    ];
+
+    let currentIndex = 0;
+    const audio = document.getElementById("audio");
+    const trackTitle = document.getElementById("trackTitle");
+    const counter = document.getElementById("counter");
+    const playlistEl = document.getElementById("playlist");
+
+    function renderPlaylist() {
+      playlistEl.innerHTML = "";
+      tracks.forEach((track, idx) => {
+        const div = document.createElement("div");
+        div.className = "item" + (idx === currentIndex ? " active" : "");
+        div.textContent = `${idx + 1}. ${track.title}`;
+        div.onclick = () => loadTrack(idx, true);
+        playlistEl.appendChild(div);
+      });
+    }
+
+    function loadTrack(index, autoplay = false) {
+      currentIndex = (index + tracks.length) % tracks.length;
+      const track = tracks[currentIndex];
+      audio.src = encodeURI(track.file);
+      trackTitle.textContent = track.title;
+      counter.textContent = `آهنگ ${currentIndex + 1} از ${tracks.length}`;
+      renderPlaylist();
+      if (autoplay) {
+        audio.play().catch(() => {});
+      }
+    }
+
+    document.getElementById("prevBtn").onclick = () => loadTrack(currentIndex - 1, true);
+    document.getElementById("nextBtn").onclick = () => loadTrack(currentIndex + 1, true);
+    audio.onended = () => loadTrack(currentIndex + 1, true);
+
+    loadTrack(0, false);
+  </script>
+</body>
+</html>
